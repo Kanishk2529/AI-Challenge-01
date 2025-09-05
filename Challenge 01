@@ -1,0 +1,25 @@
+import pandas as pd
+df = pd.read_csv("Sample_Support_Emails_Dataset.csv")
+df['sent_date'] = pd.to_datetime(df['sent_date'])
+def categorize_email(text):
+    text = text.lower()
+    if "billing" in text or "pricing" in text or "payment" in text:
+        return "Billing Issue"
+    elif "login" in text or "password" in text or "account" in text:
+        return "Login/Account Issue"
+    elif "integration" in text or "api" in text:
+        return "Technical/Integration"
+    elif "urgent" in text or "immediate" in text or "asap" in text:
+        return "Urgent Support"
+    else:
+        return "General Query"
+df['category'] = df['subject'].apply(categorize_email)
+summary = {
+    "Total Emails": len(df),
+    "Unique Senders": df['sender'].nunique(),
+    "Top Sender": df['sender'].value_counts().idxmax(),
+    "Top Sender Count": df['sender'].value_counts().max(),
+    "Category Breakdown": df['category'].value_counts().to_dict(),
+    "Emails Per Day": df.groupby(df['sent_date'].dt.date).size().to_dict()
+}
+print(summary)
